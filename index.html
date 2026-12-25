@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f5f0"><title>My Life OS</title>
+<style>
+:root{--bg:#f7f5f0;--paper:#fffefa;--sand:#d8c6a5;--sand2:#eee5d6;--ink:#292821;--muted:#817d72;--line:#e9e4da;--green:#71816b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}.shell{max-width:1080px;margin:auto;padding:26px 20px 70px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}.brand{font-size:12px;letter-spacing:.18em;color:var(--muted);font-weight:700}.date,.muted{color:var(--muted);font-size:13px}h1{font-size:clamp(28px,5vw,40px);letter-spacing:-.04em;margin:8px 0 4px;font-weight:600}.sub{color:var(--muted);margin:0 0 20px}.layout{display:grid;grid-template-columns:215px 1fr;gap:24px}.nav,.card,.auth{background:var(--paper);border:1px solid var(--line);border-radius:18px}.nav{padding:12px;height:max-content;position:sticky;top:15px}.nav button{display:block;width:100%;text-align:left;border:0;background:none;padding:11px 12px;border-radius:10px;color:#625f56}.nav button.active,.nav button:hover{background:var(--sand2);color:var(--ink)}.nav small{display:block;color:var(--muted);font-size:10px;letter-spacing:.13em;padding:12px 12px 5px;text-transform:uppercase}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.card{padding:18px}.wide{grid-column:1/-1}.card h2{font-size:17px;margin:0 0 4px}.hint{font-size:13px;color:var(--muted);margin:0 0 14px}.field{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fffefa;color:var(--ink)}.field:focus{outline:1px solid var(--sand)}.formrow{display:flex;gap:8px;margin-top:9px}.btn{border:0;border-radius:10px;background:#514d42;color:white;padding:10px 14px}.btn.secondary{background:var(--sand2);color:#514b3e}.btn:disabled{opacity:.5;cursor:wait}.task,.capture,.goal{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:10px 0}.task:first-child,.capture:first-child,.goal:first-child{border-top:0}.task input{accent-color:var(--green)}.task.done span{text-decoration:line-through;color:#aaa}.task span,.capture span{flex:1}.pill{font-size:11px;background:var(--sand2);padding:4px 9px;border-radius:99px;color:#665a45}.empty{font-size:13px;color:var(--muted);padding:10px 0}.hidden{display:none!important}.auth{max-width:420px;margin:8vh auto;padding:24px}.auth h1{font-size:28px}.auth .field{margin:6px 0}.status{font-size:12px;color:var(--muted)}.status.ok{color:#52714d}.status.err{color:#a24d3c}.mobile{display:none}
+@media(max-width:720px){.shell{padding:18px 13px 90px}.layout{display:block}.nav{display:none}.grid{grid-template-columns:1fr}.wide{grid-column:auto}.mobile{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fffefa;border-top:1px solid var(--line);justify-content:space-around;padding:8px 3px calc(8px + env(safe-area-inset-bottom));z-index:3}.mobile button{border:0;background:none;font-size:10px;color:var(--muted);padding:5px}.mobile button.active{color:#66553c}}
+</style>
+</head>
+<body>
+<div id="authView" class="auth">
+  <div class="brand">MY LIFE OS</div><h1>Dein persönlicher Bereich.</h1>
+  <p class="hint">Melde dich an oder erstelle dein persönliches Konto.</p>
+  <div id="configWarning" class="status err hidden">Die Cloud-Verbindung ist noch nicht eingerichtet. Bitte zuerst die Schritte in README.md ausführen.</div>
+  <form id="authForm">
+    <input id="email" class="field" type="email" placeholder="E-Mail-Adresse" required autocomplete="email">
+    <input id="password" class="field" type="password" placeholder="Passwort (mind. 8 Zeichen)" required minlength="8" autocomplete="current-password">
+    <div class="formrow"><button id="loginBtn" class="btn" type="submit">Anmelden</button><button id="signupBtn" class="btn secondary" type="button">Konto erstellen</button></div>
+  </form>
+  <p id="authStatus" class="status" aria-live="polite"></p>
+</div>
+<div id="appView" class="shell hidden">
+  <header class="top"><div class="brand">MY LIFE OS</div><div class="row"><span id="userLabel" class="date"></span><button class="btn secondary" id="logoutBtn">Abmelden</button></div></header>
+  <div class="layout">
+    <aside class="nav" id="nav">
+      <small>Übersicht</small><button class="active" data-page="home">◷ &nbsp;Mein Tag</button><button data-page="week">▦ &nbsp;Meine Woche</button><button data-page="focus">◎ &nbsp;Wochenfokus</button>
+      <small>Persönliche Bereiche</small><button data-page="projects">▤ &nbsp;Beruf & Projekte</button><button data-page="spirit">◇ &nbsp;Spiritualität</button><button data-page="personal">☷ &nbsp;Persönliche Aufgaben</button><button data-page="capture">＋ &nbsp;Schnell erfassen</button>
+    </aside>
+    <main>
+      <section id="home" class="page"><div class="muted">DEIN PERSÖNLICHER ÜBERBLICK</div><h1>Guten Tag.</h1><p class="sub" id="todayDate"></p>
+        <div class="grid">
+          <div class="card"><h2>Meine Prioritäten</h2><p class="hint">Deine Aufgaben für heute.</p><div id="todayTasks"></div><div class="formrow"><input id="taskInput" class="field" placeholder="Aufgabe hinzufügen"><button class="btn" id="addTask">+</button></div></div>
+          <div class="card"><h2>Diese Woche im Fokus</h2><p class="hint">Bis zu drei wichtige Ziele.</p><div id="homeGoals"></div></div>
+          <div class="card wide"><h2>Schnell erfassen</h2><p class="hint">Gedanken und Aufgaben zuerst festhalten.</p><div class="formrow"><input id="quickInput" class="field" placeholder="Was möchtest du festhalten?"><button class="btn" id="addCapture">Hinzufügen</button></div><div id="recentCaptures"></div></div>
+          <div class="card"><h2>Routinen im Blick</h2><p class="hint">Orientierung, keine Erinnerungsflut.</p><div class="task"><span>Gebete nach Gebetszeiten</span><i class="pill">Flexibel</i></div><div class="task"><span>Bewegung</span><i class="pill">Täglich</i></div><div class="task"><span>Nachrichten & Weltgeschehen</span><i class="pill">10–15 Min.</i></div></div>
+          <div class="card"><h2>Deine Bereiche</h2><p class="hint">Alles an seinem Platz.</p><div class="task"><span>Beruf & Projekte</span><button class="btn secondary" data-jump="projects">Öffnen</button></div><div class="task"><span>Spiritualität</span><button class="btn secondary" data-jump="spirit">Öffnen</button></div><div class="task"><span>Persönliche Aufgaben</span><button class="btn secondary" data-jump="personal">Öffnen</button></div></div>
+        </div>
+      </section>
+      <section id="week" class="page hidden"><div class="muted">MONTAG BIS SONNTAG</div><h1>Meine Woche</h1><p class="sub">Berufliches und Privates gemeinsam im Blick.</p><div class="card"><p class="hint">Deine offenen Aufgaben erscheinen hier automatisch. Eine Kalenderanbindung ergänzen wir später.</p><div id="weekTasks"></div></div></section>
+      <section id="focus" class="page hidden"><div class="muted">WENIGER VORNEHMEN. WICHTIGERES SCHAFFEN.</div><h1>Wochenfokus</h1><p class="sub">Bis zu drei Ziele für diese Woche.</p><div class="card"><div id="goalEditor"></div><div class="formrow"><input id="goalInput" class="field" placeholder="Wochenziel"><button class="btn" id="addGoal">+</button></div></div></section>
+      <section id="projects" class="page hidden"><div class="muted">ARBEIT, IDEEN UND ENTWICKLUNG</div><h1>Beruf & Projekte</h1><p class="sub">Deine vier beruflichen Säulen.</p><div class="grid">
+        <div class="card"><h2>MTA & Medienproduktion</h2><p class="hint">Produktionen, Schnitt, Formate und Online-Abteilung.</p></div><div class="card"><h2>Interreligiöser Dialog</h2><p class="hint">Kontakte, Begegnungen, Workshops und Veranstaltungen.</p></div><div class="card"><h2>Jugend- & Sozialarbeit</h2><p class="hint">Jugendprojekte, Bildung und Engagement.</p></div><div class="card"><h2>Weiterentwicklung</h2><p class="hint">Technik, Social Media, Theologie und eigene Projekte.</p></div>
+        <div class="card wide"><h2>Projekt hinzufügen</h2><div class="formrow"><input id="projectInput" class="field" placeholder="Projektname"><select id="projectArea" class="field"><option>MTA & Medienproduktion</option><option>Interreligiöser Dialog</option><option>Jugend- & Sozialarbeit</option><option>Weiterentwicklung</option></select><button class="btn" id="addProject">+</button></div><div id="projectList"></div></div></div></section>
+      <section id="spirit" class="page hidden"><div class="muted">RELIGIÖSES LERNEN UND WACHSTUM</div><h1>Spiritualität</h1><p class="sub">Erkenntnisse, Fragen und Lernziele.</p><div class="grid" id="spiritAreas"></div><div class="card" style="margin-top:15px"><h2>Notiz oder Erkenntnis</h2><p class="hint">Dein handschriftliches Journal und Dua-Buch bleiben separat.</p><textarea id="spiritInput" class="field" rows="3" placeholder="Gedanken festhalten"></textarea><div class="formrow"><button class="btn" id="addSpirit">Notiz speichern</button></div><div id="spiritNotes"></div></div></section>
+      <section id="personal" class="page hidden"><div class="muted">ALLES PRIVATE AN EINEM ORT</div><h1>Persönliche Aufgaben</h1><p class="sub">Erledigungen und Dinge, die du nicht vergessen möchtest.</p><div class="card"><div id="personalTasks"></div><div class="formrow"><input id="personalInput" class="field" placeholder="Private Aufgabe"><button class="btn" id="addPersonal">+</button></div></div></section>
+      <section id="capture" class="page hidden"><div class="muted">ERST FESTHALTEN, SPÄTER SORTIEREN</div><h1>Schnell erfassen</h1><p class="sub">Spontane Ideen, Aufgaben und Gedanken.</p><div class="card"><div class="formrow"><input id="capturePageInput" class="field" placeholder="Gedanke oder Idee"><button class="btn" id="addCapturePage">Hinzufügen</button></div><div id="allCaptures"></div></div></section>
+      <p class="status" id="syncStatus" aria-live="polite">Verbinde …</p>
+    </main>
+  </div>
+</div>
+<nav class="mobile" id="mobileNav"><button class="active" data-page="home">⌂<br>Tag</button><button data-page="week">▦<br>Woche</button><button data-page="projects">▤<br>Projekte</button><button data-page="capture">＋<br>Erfassen</button><button data-page="personal">☷<br>Aufgaben</button></nav>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
+const configured = SUPABASE_URL.startsWith('https://') && SUPABASE_ANON_KEY.length > 20;
+const authView=document.querySelector('#authView'),appView=document.querySelector('#appView');
+const $=id=>document.getElementById(id);
+const supabase=configured?createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
+let user=null, items=[];
+const types=['task','goal','capture','project','personal','spirit_note'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function status(t,error=false){$('syncStatus').textContent=t;$('syncStatus').className='status'+(error?' err':' ok')}
+function authStatus(t,error=false){$('authStatus').textContent=t;$('authStatus').className='status'+(error?' err':'')}
+async function load(){const {data,error}=await supabase.from('life_items').select('*').order('created_at',{ascending:false});if(error){status('Cloud-Daten konnten nicht geladen werden: '+error.message,true);return}items=data||[];render();status('Mit der Cloud synchronisiert.')}
+async function add(type,title,extra={}){if(!title.trim())return;const {error}=await supabase.from('life_items').insert({user_id:user.id,type,title:title.trim(),data:extra});if(error){status('Speichern fehlgeschlagen: '+error.message,true);return}await load()}
+async function patch(id,data){const {error}=await supabase.from('life_items').update(data).eq('id',id);if(error){status('Änderung fehlgeschlagen: '+error.message,true);return}await load()}
+function list(type){return items.filter(x=>x.type===type)}
+function renderList(type,id,checkbox=false){const arr=list(type);$(id).innerHTML=arr.length?arr.map(x=>`<div class="${checkbox?'task':'capture'} ${x.data?.done?'done':''}">${checkbox?`<input type="checkbox" data-toggle="${x.id}" ${x.data?.done?'checked':''}>`:''}<span>${esc(x.title)}</span>${x.data?.area?`<i class="pill">${esc(x.data.area)}</i>`:''}</div>`).join(''):'<div class="empty">Noch keine Einträge.</div>'}
+function render(){renderList('task','todayTasks',true);renderList('task','weekTasks',true);renderList('capture','recentCaptures');renderList('capture','allCaptures');renderList('project','projectList');renderList('personal','personalTasks',true);renderList('spirit_note','spiritNotes');
+const goals=list('goal');const goalHTML=goals.slice(0,3).map((g,i)=>`<div class="goal"><b>${i+1}.</b><span>${esc(g.title)}</span></div>`).join('')||'<div class="empty">Noch keine Wochenziele.</div>';$('homeGoals').innerHTML=goalHTML;$('goalEditor').innerHTML=goalHTML;
+$('spiritAreas').innerHTML=['Qur’an & Tafsir','Hadith','Werke des Verheißenen Messias (as)','Schriften und Ansprachen der Khulafa','Religiöse Lernziele','Moschee & religiöse Aktivitäten'].map(x=>`<div class="card"><h2>${esc(x)}</h2><p class="hint">Erkenntnisse, Fragen und Lernfortschritt</p></div>`).join('');
+}
+document.addEventListener('click',async e=>{const p=e.target.closest('[data-page],[data-jump]');if(p){go(p.dataset.page||p.dataset.jump);return}const t=e.target.closest('[data-toggle]');if(t){const item=items.find(x=>x.id===t.dataset.toggle);if(item)await patch(item.id,{data:{...(item.data||{}),done:t.checked}})}});
+function go(page){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));$(page).classList.remove('hidden');document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page))}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
+$('todayDate').textContent=new Intl.DateTimeFormat('de-DE',{weekday:'long',day:'numeric',month:'long'}).format(new Date());
+$('addTask').onclick=()=>add('task',$('taskInput').value).then(()=>$('taskInput').value='');
+$('addCapture').onclick=()=>add('capture',$('quickInput').value).then(()=>$('quickInput').value='');
+$('addCapturePage').onclick=()=>add('capture',$('capturePageInput').value).then(()=>$('capturePageInput').value='');
+$('addGoal').onclick=()=>{if(list('goal').length>=3){authStatus('Es sind bereits drei Wochenziele eingetragen.');return}add('goal',$('goalInput').value).then(()=>$('goalInput').value='')};
+$('addProject').onclick=()=>add('project',$('projectInput').value,{area:$('projectArea').value}).then(()=>$('projectInput').value='');
+$('addPersonal').onclick=()=>add('personal',$('personalInput').value).then(()=>$('personalInput').value='');
+$('addSpirit').onclick=()=>add('spirit_note',$('spiritInput').value).then(()=>$('spiritInput').value='');
+$('signupBtn').onclick=async()=>{if(!supabase)return;const {error}=await supabase.auth.signUp({email:$('email').value,password:$('password').value});authStatus(error?error.message:'Registrierung gestartet. Bitte ggf. deine E-Mail bestätigen.',!!error)};
+$('authForm').onsubmit=async e=>{e.preventDefault();if(!supabase)return;const {error}=await supabase.auth.signInWithPassword({email:$('email').value,password:$('password').value});authStatus(error?error.message:'Anmeldung erfolgreich.',!!error)};
+$('logoutBtn').onclick=()=>supabase.auth.signOut();
+async function sessionChanged(session){user=session?.user||null;authView.classList.toggle('hidden',!!user);appView.classList.toggle('hidden',!user);if(user){$('userLabel').textContent=user.email;await load();if(window.__lifeChannel)await supabase.removeChannel(window.__lifeChannel);window.__lifeChannel=supabase.channel('life-items-'+user.id).on('postgres_changes',{event:'*',schema:'public',table:'life_items',filter:'user_id=eq.'+user.id},()=>load()).subscribe();}}
+if(!configured){$('configWarning').classList.remove('hidden');$('loginBtn').disabled=true;$('signupBtn').disabled=true;authStatus('Cloud-Zugangsdaten fehlen noch.',true)}
+else{const {data:{session}}=await supabase.auth.getSession();await sessionChanged(session);supabase.auth.onAuthStateChange((_event,session)=>sessionChanged(session))}
+</script>
+</body></html>
